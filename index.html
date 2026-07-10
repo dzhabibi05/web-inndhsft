@@ -407,8 +407,10 @@
         <button class="btn btn-blue" onclick="showScreen('screen-leaderboard')">🏆 Peringkat</button>
         <button class="btn btn-blue" onclick="showScreen('screen-pengembang')">💻 Pengembang</button>
 
-        <div class="footer">
+
+        <div class="footer" style="display: flex; align-items: center; justify-content: center; gap: 12px;">
             Media Pembelajaran Digital IPA
+            <button id="btn-mute" onclick="SoundManager.toggle()" style="background: none; border: 1.5px solid blue; border-radius: 8px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; color: var(--gelap);">🔊 Suara: ON</button>
         </div>
     </div>
 
@@ -659,6 +661,14 @@
     </div>
 </div>
 
+<!-- ====== ELEMEN AUDIO SOUND EFFECT ====== -->
+<audio id="snd-correct" src="sounds/correct.mp3" preload="auto"></audio>
+<audio id="snd-wrong"   src="sounds/wrong.mp3"   preload="auto"></audio>
+<audio id="snd-click"   src="sounds/click.mp3"   preload="auto"></audio>
+<audio id="snd-gameover" src="sounds/gameover.mp3" preload="auto"></audio>
+<audio id="snd-finish"  src="sounds/finish.mp3"  preload="auto"></audio>
+<audio id="snd-tick"    src="sounds/tick.mp3"    preload="auto"></audio>
+
 <script>
     // BANK DATA TOTAL 30 SOAL LENGKAP (10 PER TINGKAT KESULITAN)
     const bankSoal = {
@@ -700,6 +710,25 @@
         ]
     };
 
+    // ====== SOUND MANAGER ======
+    const SoundManager = {
+        muted: false,
+
+        play(id) {
+            if (this.muted) return;
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.currentTime = 0;
+            el.play().catch(() => {}); // abaikan error autoplay policy
+        },
+
+        toggle() {
+            this.muted = !this.muted;
+            const btn = document.getElementById('btn-mute');
+            if (btn) btn.textContent = this.muted ? '🔇 Suara: OFF' : '🔊 Suara: ON';
+        }
+    };
+
     // LOGIKA UTAMA SCRIPT GAME
     let currentScreen = 'screen-menu';
     let playerName = '';
@@ -730,6 +759,7 @@
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(screenId).classList.add('active');
         currentScreen = screenId;
+        SoundManager.play('snd-click');
     }
 
     // MODAL POP-UP SYSTEM FOR CORRECTION REVIEW
@@ -805,6 +835,9 @@
         timer = setInterval(() => {
             timeLeft--;
             document.getElementById('timer-text').innerText = timeLeft;
+            if (timeLeft <= 5 && timeLeft > 0) {
+                SoundManager.play('snd-tick'); // bunyi tick saat waktu hampir habis
+            }
             if(timeLeft <= 0) {
                 clearInterval(timer);
                 checkAnswer(-1); // Waktu Habis dianggap salah
@@ -831,6 +864,7 @@
             document.getElementById('score-text').innerText = score;
             fbBox.className = "feedback-box feedback-correct";
             fbBox.innerHTML = `<div>🎉 ${qData.fTrue}</div><div class="pembahasan-text"><b>Pembahasan Edukasi:</b> ${qData.explain}</div>`;
+            SoundManager.play('snd-correct');
         } else {
             lives--;
             document.getElementById('lives-text').innerText = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
@@ -838,6 +872,7 @@
             
             let userAnsText = selectedIdx === -1 ? "Waktu Habis⌛" : qData.options[selectedIdx];
             fbBox.innerHTML = `<div>❌ ${qData.fFalse}</div><div>Kamu menjawab: <i>${userAnsText}</i></div><div class="pembahasan-text"><b>Pembahasan Edukasi:</b> ${qData.explain}</div>`;
+            SoundManager.play('snd-wrong');
             
             // Catat ke log evaluasi
             wrongAnswersLog.push({
@@ -865,9 +900,11 @@
         if(lives <= 0) {
             document.getElementById('result-title').innerText = "💥 Game Over!";
             feedbackEl.innerText = "Kamu kehabisan nyawa. Jangan menyerah, baca kembali materi dan coba lagi!";
+            SoundManager.play('snd-gameover');
         } else {
             document.getElementById('result-title').innerText = "🎉 Petualangan Selesai!";
             feedbackEl.innerText = `Luar biasa, ${playerName}! Kamu berhasil menuntaskan seluruh tantangan kuis dengan sisa nyawa yang aman.`;
+            SoundManager.play('snd-finish');
         }
 
         // Render Lembar Hasil Koreksi Evaluasi Belajar Anda
