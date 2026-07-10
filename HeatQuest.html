@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heat Quest: Suhu, Kalor, dan Pemuaian</title>
+    <style>
+        :root {
+            --biru: #1e40af;
+            --biru-muda: #3b82f6;
+            --hijau: #0f766e;
+            --hijau-muda: #14b8a6;
+            --oranye: #d97706;
+            --oranye-muda: #f59e0b;
+            --merah: #dc2626;
+            --putih: #ffffff;
+            --gelap: #1e293b;
+            --abu-bg: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            color: var(--gelap);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        #game-container {
+            background: var(--putih);
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            width: 100%;
+            max-width: 750px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            border: 6px solid var(--biru-muda);
+            overflow: hidden;
+        }
+
+        .mascot {
+            font-size: 50px;
+            animation: float 3s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1, h2, h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        /* Form Input */
+        .input-group {
+            margin: 20px 0;
+        }
+        .input-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--gelap);
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px 20px;
+            border: 3px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, input[type="number"]:focus { border-color: var(--biru-muda); }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--oranye-muda);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0px var(--oranye);
+            display: inline-block;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0px var(--oranye); }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0px var(--oranye); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-green { background-color: var(--hijau-muda); box-shadow: 0 6px 0px var(--hijau); }
+        .btn-green:hover { box-shadow: 0 8px 0px var(--hijau); }
+        .btn-green:active { box-shadow: 0 2px 0px var(--hijau); }
+
+        .btn-blue { background-color: var(--biru-muda); box-shadow: 0 6px 0px var(--biru); }
+        .btn-blue:hover { box-shadow: 0 8px 0px var(--biru); }
+        .btn-blue:active { box-shadow: 0 2px 0px var(--biru); }
+
+        .btn-red { background-color: #ff6b6b; box-shadow: 0 6px 0px var(--merah); }
+        .btn-red:hover { box-shadow: 0 8px 0px var(--merah); }
+        .btn-red:active { box-shadow: 0 2px 0px var(--merah); }
+
+        /* Screens */
+        .screen { display: none; }
+        .screen.active { display: block; animation: zoomIn 0.3s ease; }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Top Bar & Progress */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f0fdf4;
+            padding: 12px 18px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            border: 2px solid #bbf7d0;
+            font-size: 14px;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 12px;
+            width: 0%;
+            background-color: var(--hijau-muda);
+            transition: width 0.3s ease;
+        }
+
+        /* Options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { background-color: #f0fdfa; border-color: var(--hijau-muda); }
+
+        /* Feedback Pembahasan Box */
+        .feedback-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 500;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .feedback-correct { background-color: #dcfce7; color: #166534; border: 2px solid #bbf7d0; }
+        .feedback-wrong { background-color: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+        .pembahasan-text {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+            font-size: 14px;
+            color: #334155;
+            font-weight: normal;
+        }
+
+        /* Tabs System */
+        .materi-tabs { display: flex; overflow-x: auto; gap: 6px; margin-bottom: 15px; padding-bottom: 5px; }
+        .tab-link { padding: 10px 16px; background: #e2e8f0; border: none; border-radius: 10px; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: bold;}
+        .tab-link.active { background: var(--biru-muda); color: white; }
+        .tab-content { display: none; text-align: left; background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; max-height: 350px; overflow-y: auto; line-height: 1.6; }
+        .tab-content.active { display: block; }
+        .materi-nav { display: flex; justify-content: space-between; margin-top: 15px; }
+
+        /* Simulasi Konversi Suhu Interaktif Multi-Arah */
+        .simulation-box {
+            background: #f0fdfa;
+            border: 2px dashed var(--hijau-muda);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+        .sim-multi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .sim-input-card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            text-align: center;
+        }
+        .sim-input-card label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--gelap);
+            margin-bottom: 4px;
+        }
+        .sim-input-card input {
+            width: 100%;
+            padding: 6px;
+            font-size: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--biru);
+        }
+
+        /* Formula Manual Display Box */
+        .formula-display-box {
+            background: #fdfefe;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        /* CSS Thermometer Representation */
+        .thermometer-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .thermometer-visual {
+            width: 24px;
+            height: 120px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            position: relative;
+            border: 2px solid #94a3b8;
+            flex-shrink: 0;
+        }
+        .thermometer-fluid {
+            width: 100%;
+            height: 65%;
+            background: var(--merah);
+            position: absolute;
+            bottom: 0;
+            border-radius: 0 0 10px 10px;
+            transition: height 0.3s ease;
+        }
+        .thermometer-bulb {
+            width: 34px;
+            height: 34px;
+            background: var(--merah);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -10px;
+            left: -7px;
+            border: 2px solid #94a3b8;
+            z-index: 2;
+        }
+
+        /* Evaluation / Ringkasan Salah */
+        .review-box {
+            background-color: var(--abu-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+        }
+        .review-item {
+            border-bottom: 1px dashed #cbd5e1;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        /* Leaderboard Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; border: 1px solid #e2e8f0; text-align: center; }
+        th { background-color: #f1f5f9; }
+
+        .footer { margin-top: 25px; font-size: 13px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; font-weight: bold; }
+
+        /* Responsivitas Layar Kecil (HP) */
+        @media (max-width: 600px) {
+            #game-container { padding: 15px; border-width: 4px; }
+            .top-bar { font-size: 12px; padding: 10px; }
+            h1 { font-size: 24px; }
+            h2 { font-size: 20px; }
+            h3 { font-size: 16px; }
+            .btn { padding: 10px 20px; font-size: 14px; border-radius: 12px; margin: 4px; }
+            .option-btn { font-size: 13px; padding: 10px; }
+            input[type="text"], input[type="number"] { width: 100%; font-size: 14px; }
+            .sim-multi-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+
+    <div id="screen-menu" class="screen active">
+        <div class="mascot" aria-hidden="true">🌡️</div>
+        <h1>🔥 Heat Quest 🔥</h1>
+        <p>Halo Sobat IPA👋 Mari jelajahi petualangan seru belajar konsep <b>Suhu, Kalor, dan Pemuaian</b>.</p>
+        
+        <div class="input-group">
+            <label for="player-name" class="input-label">Masukkan Namamu:</label>
+            <input type="text" id="player-name" placeholder="Ketik nama kamu di sini..." autocomplete="off" required>
+        </div>
+        
+        <button class="btn" onclick="startToDifficulty()">🎮 Main Sekarang</button>
+        <br>
+        <button class="btn btn-green" onclick="showScreen('screen-target')">🎯 CP dan TP</button>
+        <button class="btn btn-green" onclick="showScreen('screen-materi')">📚 Pustaka Sains Interaktif</button>
+        <button class="btn btn-green" onclick="showScreen('screen-petunjuk')">📋 Petunjuk</button>
+        <button class="btn btn-blue" onclick="showScreen('screen-leaderboard')">🏆 Peringkat</button>
+        <button class="btn btn-blue" onclick="showScreen('screen-pengembang')">💻 Pengembang</button>
+
+        <div class="footer">
+            Media Pembelajaran Digital IPA
+        </div>
+    </div>
+
+    <div id="screen-target" class="screen">
+        <h2>🎯 Capaian & Tujuan Pembelajaran</h2>
+        <div style="text-align: justify; margin: 15px 0; font-size: 14px; line-height: 1.6; background: var(--abu-bg); padding: 15px; border-radius: 12px;">
+            <p><b>A. Capaian Pembelajaran (CP) - Fase D:</b><br>
+            Peserta didik mampu melakukan pengukuran terhadap aspek fisis yang mereka temui dan memanfaatkan ragam gerak dan gaya (force), memahami hubungan konsep usaha dan energi, mengukur besaran suhu yang diakibatkan oleh energi kalor yang diberikan, sekaligus dapat membedakan isolator dan konduktor kalor.</p>
+            <br>
+            <p><b>B. Tujuan Pembelajaran (TP):</b><br>
+            1. Peserta didik dapat membedakan konsep suhu dan kalor secara tepat.<br>
+            2. Peserta didik mampu mengonversi nilai suhu antar skala termometer (Celcius, Reamur, Fahrenheit, Kelvin) melalui perhitungan matematis.<br>
+            3. Peserta didik dapat mengidentifikasi contoh peristiwa konduksi, konveksi, dan radiasi dalam lingkungan sekitar.<br>
+            4. Peserta didik mampu menganalisis dampak pemuaian zat dalam instalasi teknologi sehari-hari.</p>
+        </div>
+        <button class="btn btn-blue" onclick="showScreen('screen-menu')">🏠 Kembali</button>
+    </div>
+
+    <div id="screen-petunjuk" class="screen">
+        <h2>📋 Aturan Main & Petunjuk</h2>
+        <ul style="text-align: justify; padding-left: 15px; margin: 15px 0; font-size: 14px; line-height: 1.6;">
+            <li><b>Target:</b> Selesaikan 10 tantangan kuis di tingkat kesulitan pilihanmu.<br></li>
+            <li><b>Waktu Terbatas:</b> Kamu memiliki waktu tepat <b>20 detik per soal</b> untuk berpikir mandiri.<br></li>
+            <li><b>Sistem Nyawa:</b> Kehilangan 1 nyawa (❤️) jika jawabanmu salah atau waktu habis. Jangan sampai habis!<br></li>
+            <li><b>Fokus Kemandirian:</b> Jawab setiap pertanyaan berdasarkan pemahaman rumus manual yang telah kamu pelajari di buku materi.<br></li>
+            <li><b>Penyimpanan Otomatis:</b> Papan peringkat akan disimpan permanen menggunakan memori browser lokal setelah misi selesai.</li>
+        </ul>
+        <button class="btn btn-blue" onclick="showScreen('screen-menu')">🏠 Kembali</button>
+    </div>
+
+    <div id="screen-materi" class="screen">
+        <h2>📚 Pustaka Sains Interaktif</h2>
+        <div class="materi-tabs" role="tablist" id="materi-tabs-container">
+            <button class="tab-link active" role="tab" aria-selected="true" onclick="openTab(0)">🌡️ Konsep Suhu</button>
+            <button class="tab-link" role="tab" aria-selected="false" onclick="openTab(1)">📏 Skala & Konversi</button>
+            <button class="tab-link" role="tab" aria-selected="false" onclick="openTab(2)">♨️ Energi Kalor</button>
+            <button class="tab-link" role="tab" aria-selected="false" onclick="openTab(3)">🔥 Perpindahan Kalor</button>
+            <button class="tab-link" role="tab" aria-selected="false" onclick="openTab(4)">📐 Pemuaian Zat</button>
+        </div>
+
+        <div id="m1" class="tab-content active" role="tabpanel">
+            <p style="text-align: justify;"><b>Suhu</b> adalah ukuran atau derajat panas dinginnya suatu benda. Alat untuk mengukur suhu secara akurat dan valid adalah <b>Termometer</b>. Indra peraba kita (tangan) tidak dapat dijadikan alat ukur karena bersifat subjektif.</p>
+            <div class="thermometer-wrapper">
+                <div class="thermometer-visual">
+                    <div class="thermometer-fluid"></div>
+                    <div class="thermometer-bulb"></div>
+                </div>
+                <div style="font-size: 13px; color: #475569;">
+                    <b>Bagian Utama Termometer:</b><br>
+                    1. <b>Bulb (Pipa Bawah):</b> Tempat menampung cairan raksa/alkohol.<br>
+                    2. <b>Pipa Kapiler:</b> Tabung sempit tempat zat cair naik/turun saat memuai.<br>
+                    3. <b>Skala Angka:</b> Titik acuan nilai derajat panas.
+                </div>
+            </div>
+        </div>
+        
+        <div id="m2" class="tab-content" role="tabpanel">
+            <p style="text-align: justify;">Termometer memiliki 4 skala utama: <b>Celcius, Reamur, Fahrenheit, dan Kelvin</b>. Rasio perbandingan skalanya setelah disederhanakan adalah <b>C : R : (F - 32) : (K - 273) = 5 : 4 : 9 : 5</b>.</p>
+            <div class="simulation-box">
+                <label style="font-weight: bold; font-size: 14px; color: var(--hijau);">⚡ Kalkulator Simulasi Konversi Suhu Dua Arah:</label>
+                <p style="font-size: 11px; color: #64748b; margin-bottom: 5px;">Ubah angka pada salah satu kolom kotak di bawah, skala lain akan menyesuaikan otomatis!</p>
+                <div class="sim-multi-grid">
+                    <div class="sim-input-card">
+                        <label>Celcius (°C)</label>
+                        <input type="number" id="sim-c" value="40" oninput="convertFrom('C')">
+                    </div>
+                    <div class="sim-input-card">
+                        <label>Reamur (°R)</label>
+                        <input type="number" id="sim-r" value="32" oninput="convertFrom('R')">
+                    </div>
+                    <div class="sim-input-card">
+                        <label>Fahrenheit (°F)</label>
+                        <input type="number" id="sim-f" value="104" oninput="convertFrom('F')">
+                    </div>
+                    <div class="sim-input-card">
+                        <label>Kelvin (K)</label>
+                        <input type="number" id="sim-k" value="313" oninput="convertFrom('K')">
+                    </div>
+                </div>
+                <div class="formula-display-box" id="formula-step-box">
+                    <b>✍️ Langkah Perhitungan Manual (Dasar °C):</b><br>
+                    • Ke Reamur: R = 4/5 × C = 4/5 × 40 = 32°R<br>
+                    • Ke Fahrenheit: F = (9/5 × C) + 32 = (9/5 × 40) + 32 = 104°F<br>
+                    • Ke Kelvin: K = C + 273 = 40 + 273 = 313 K
+                </div>
+            </div>
+        </div>
+        
+        <div id="m3" class="tab-content" role="tabpanel">
+            <p style="text-align: justify;"><b>Kalor</b> adalah energi panas yang berpindah dari benda bersuhu lebih tinggi (panas) ke rendah (dingin). Rumus menaikkan suhu: <br><strong style="font-size:16px;">Q = m · c · ΔT</strong><br> Rumus mengubah wujud zat (kalor laten): <br><strong style="font-size:16px;">Q = m · L</strong> atau <strong style="font-size:16px;">Q = m · U</strong>.</p>
+            <div class="simulation-box" style="background: #fefce8; border-color: var(--oranye-muda);">
+                <label style="font-weight: bold; font-size: 14px; color: var(--oranye);">⚡ Kalkulator Hitung Energi Kalor (Q = m · c · ΔT):</label>
+                <p style="font-size: 11px; color: #64748b; margin-bottom: 8px;">Ubah angka di bawah untuk melihat proses perkalian rumusnya!</p>
+                <div class="sim-multi-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="sim-input-card" style="text-align:left;">
+                        <label>Massa (m) dalam kg:</label>
+                        <input type="number" id="cal-m" value="2" oninput="calculateCalor()">
+                    </div>
+                    <div class="sim-input-card" style="text-align:left;">
+                        <label>Kalor Jenis (c) J/kg°C:</label>
+                        <input type="number" id="cal-c" value="4200" oninput="calculateCalor()">
+                    </div>
+                    <div class="sim-input-card" style="text-align:left;">
+                        <label>Suhu Awal (T1) °C:</label>
+                        <input type="number" id="cal-t1" value="20" oninput="calculateCalor()">
+                    </div>
+                    <div class="sim-input-card" style="text-align:left;">
+                        <label>Suhu Akhir (T2) °C:</label>
+                        <input type="number" id="cal-t2" value="70" oninput="calculateCalor()">
+                    </div>
+                </div>
+                <div class="formula-display-box" id="calor-step-box" style="background: white; border-color: var(--oranye-muda);">
+                    <b>✍️ Langkah Perhitungan Kalor:</b><br>
+                    • ΔT = T2 - T1 = 70 - 20 = 50 °C<br>
+                    • Q = m × c × ΔT<br>
+                    • Q = 2 × 4200 × 50<br>
+                    • <b>Hasil Akhir: Q = 420000 Joule</b>
+                </div>
+            </div>
+        </div>
+        
+        <div id="m4" class="tab-content" role="tabpanel">
+            <p style="text-align: justify;">Kalor berpindah melalui tiga cara beserta <b>contoh penerapannya dalam kehidupan sehari-hari</b>:</p>
+            <p style="margin-top: 6px; text-align: justify;"><b>1. Konduksi (Hantaran langsung):</b> Melalui zat padat tanpa memindahkan partikel materinya.<br>
+            <i style="color:#475569;">Contoh nyata:</i> Ujung sendok logam terasa panas saat mengaduk teh panas, mentega meleleh di atas wajan penggorengan tembaga.</p>
+            <p style="margin-top: 6px; text-align: justify;"><b>2. Konveksi (Aliran fluida):</b> Melalui zat cair/gas diikuti pergerakan aliran materi karena perbedaan massa jenis.<br>
+            <i style="color:#475569;">Contoh nyata:</i> Air yang memutar naik-turun saat direbus di panci mendidih, terjadinya fenomena angin darat dan angin laut.</p>
+            <p style="margin-top: 6px; text-align: justify;"><b>3. Radiasi (Pancaran gelombang):</b> Tanpa membutuhkan medium fisik perantara.<br>
+            <i style="color:#475569;">Contoh nyata:</i> Panas matahari sampai ke bumi menembus ruang hampa udara, tubuh terasa hangat di dekat api unggun.</p>
+        </div>
+        
+        <div id="m5" class="tab-content" role="tabpanel">
+            <p style="text-align: justify;"><b>Pemuaian</b> adalah bertambahnya ukuran zat (panjang, luas, volume) karena menerima kenaikan suhu (panas). Sebaliknya, benda menyusut jika suhunya turun.</p>
+            <div style="margin-top: 10px; padding: 10px; background: #f1f5f9; border-radius: 4px;">
+                <p style="padding-left: 0px;"><b>Contoh Nyata Pemuaian & Penyusutan di Sekitar Kita:</b></p>
+                <p style="font-size: 15px; margin-top: 4px;">
+                    <ol style="padding-left: 20px; text-align: justify;">
+                        <li><b>Sambungan Rel Kereta Api:</b> Sengaja diberi celah renggang agar saat siang hari memuai batang besi tidak melengkung.</li>
+                        <li><b>Kabel Tiang Listrik:</b> Dipasang kendur agar saat malam hari mengalami penyusutan akibat suhu dingin tidak putus.</li>
+                        <li><b>Saklar Otomatis Setrika (Bimetal):</b> Memanfaatkan penggabungan dua logam berkoefisien muai berbeda untuk memutus arus otomatis saat terlalu panas.</li>
+                    </ol>
+                </p>
+            </div>
+        </div>
+
+        <div class="materi-nav">
+            <button class="btn btn-blue" id="btn-materi-prev" onclick="navigateMateri(-1)">⬅️ Sebelumnya</button>
+            <button class="btn btn-blue" id="btn-materi-next" onclick="navigateMateri(1)">Selanjutnya ➡️</button>
+        </div>
+        <br>
+        <button class="btn btn-red" onclick="showScreen('screen-menu')">🏠 Menu Utama</button>
+    </div>
+
+    <div id="screen-leaderboard" class="screen">
+        <h2>🏆 Papan Peringkat Teratas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Peringkat</th>
+                    <th>Nama Pemain</th>
+                    <th>Skor</th>
+                    <th>Level</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+        <br>
+        <button class="btn btn-red" style="padding: 6px 12px; font-size:12px;" onclick="clearLeaderboard()">🗑️ Hapus Riwayat Skor</button>
+        <br>
+        <button class="btn btn-blue" onclick="showScreen('screen-menu')">🏠 Kembali</button>
+    </div>
+
+    <div id="screen-pengembang" class="screen">
+        <h2>💻 Identitas Pengembang</h2>
+        <div style="background: var(--abu-bg); padding: 20px; border-radius: 12px; margin-bottom: 15px; text-align: justify;">
+            <p><b>Nama Pengembang:</b> Indah Safitriani</p>
+            <p>Mahasiswa PPG Calon Guru dari Universitas Tidar</p>
+            <p><b>Materi:</b> Bab Suhu, Kalor, dan Pemuaian (Fase D Kurikulum Merdeka VII)</p>
+            <p><b>Deskripsi:</b> Aplikasi ini dirancang sebagai media pembelajaran interaktif yang memanfaatkan prinsip gamifikasi untuk mendukung pembelajaran IPA yang menyenangkan, kontekstual, dan berpusat pada kemandirian peserta didik.</p>
+        </div>
+        <button class="btn btn-blue" onclick="showScreen('screen-menu')">🏠 Kembali</button>
+    </div>
+
+    <div id="screen-difficulty" class="screen">
+        <h2>⚡ Pilih Tingkat Kesulitan ⚡</h2>
+        <p>Setiap level terdiri dari 10 soal acak berdurasi 20 detik saja per soal.</p>
+        <br>
+        <button class="btn btn-green" onclick="startGame('mudah')">🟢 Mudah (10 Poin/Soal)</button><br>
+        <button class="btn" onclick="startGame('sedang')">🟡 Sedang (20 Poin/Soal)</button><br>
+        <button class="btn btn-red" onclick="startGame('sulit')">🔴 Sulit (30 Poin/Soal)</button><br>
+        <br>
+        <button class="btn btn-blue" onclick="showScreen('screen-menu')">🏠 Menu Utama</button>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="top-bar" role="status">
+            <button class="btn-red" style="border:none; padding: 4px 8px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="confirmExit()">⬅️ Keluar</button>
+            <div>Level: <span id="game-level">MUDAH</span></div>
+            <div aria-live="polite">⏰: <span id="timer-text">20</span>s</div>
+            <div>❤️: <span id="lives-text">❤️❤️❤️</span></div>
+            <div>⭐: <span id="score-text">0</span></div>
+        </div>
+
+        <div class="progress-container">
+            <div id="game-progress" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="10"></div>
+        </div>
+
+        <div id="question-info" style="font-weight: bold; color: var(--biru); margin-bottom: 5px;">Soal 1 dari 10</div>
+        <h3 id="question-text">Memuat pertanyaan sains...</h3>
+
+        <div class="options-container" id="options-box" role="radiogroup" aria-label="Pilihan Jawaban"></div>
+        <div id="feedback-message" class="feedback-box" role="alert" aria-live="assertive"></div>
+
+        <button id="next-btn" class="btn btn-green" style="display: none; margin-top: 15px;" onclick="nextQuestion()">Lanjut Petualangan ➡️</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h2 id="result-title">🎉 Petualangan Selesai!</h2>
+        <p id="result-feedback">Hebat sekali usaha belajarmu hari ini!</p>
+        
+        <div style="font-size: 24px; font-weight: bold; margin: 15px 0; color: var(--biru-muda);">
+            Total Skor Akhir: <span id="final-score">0</span>
+        </div>
+
+        <h3>📝 Catatan Evaluasi Belajar Anda:</h3>
+        <div class="review-box" id="review-container"></div>
+
+        <button class="btn btn-green" onclick="showScreen('screen-materi')">📚 Pelajari Topik Ini Lagi</button>
+        <br>
+        <button class="btn" onclick="showScreen('screen-difficulty')">🔄 Main Lagi</button>
+        <button class="btn btn-blue" onclick="showScreen('screen-menu')">🏠 Menu Utama</button>
+    </div>
+
+</div>
+
+<script>
+    // BANK DATA TOTAL 30 SOAL LENGKAP (10 PER TINGKAT KESULITAN)
+    const bankSoal = {
+        mudah: [
+            { q: "Besaran fisika yang menyatakan ukuran derajat panas atau dinginnya suatu objek dinamakan...", options: ["Kalor", "Massa", "Suhu", "Pemuaian"], correct: 2, fTrue: "Benar! Jawabanmu tepat sekali.", fFalse: "Kurang tepat. Jawabannya adalah Suhu.", explain: "Suhu didefinisikan sebagai derajat energi kinetik rata-rata partikel dalam suatu zat yang kita rasakan sebagai panas atau dingin." },
+            { q: "Alat bantu ilmiah yang paling valid dan akurat digunakan untuk mengukur nilai suhu benda secara angka adalah...", options: ["Indra peraba tangan", "Termometer", "Barometer", "Higrometer"], correct: 1, fTrue: "Tepat! Indera peraba kita tidak bisa mengeluarkan angka valid.", fFalse: "Salah. Alat valid pengukur suhu adalah Termometer.", explain: "Kulit tangan manusia bersifat subjektif. Oleh karena itu, diperlukan Termometer sebagai alat ukur objektif yang memanfaatkan sifat termometrik zat cair." },
+            { q: "Ketika Anda mengaduk teh hangat dengan sendok logam, ujung sendok ikut terasa hangat. Cara perpindahan kalor ini disebut...", options: ["Konveksi", "Konduksi", "Radiasi", "Isolasi"], correct: 1, fTrue: "Hebat! Logam menghantarkan panas secara langsung.", fFalse: "Salah. Rambatan pada logam disebut Konduksi.", explain: "Konduksi adalah perpindahan kalor melalui zat perantara (terutama benda padat/logam) tanpa disertai perpindahan partikel-partikel zat tersebut." },
+            { q: "Aliran air yang memutar naik-turun saat dipanaskan dalam panci hingga mendidih merata merupakan contoh perpindahan...", options: ["Radiasi", "Konduksi", "Konveksi", "Sublimasi"], correct: 2, fTrue: "Bagus! Partikel air bergerak mengalir membawa panas.", fFalse: "Salah. Aliran fluida panas adalah Konveksi.", explain: "Konveksi adalah perpindahan kalor yang disertai dengan perpindahan partikel zat perantaranya akibat perbedaan massa jenis." },
+            { q: "Pemasangan kabel listrik di pinggir jalan dipasang sengaja agak kendur dengan tujuan...", options: ["Agar hemat biaya kabel", "Agar arus listrik lancar", "Mencegah putus saat menyusut di malam hari", "Biar terlihat estetik"], correct: 2, fTrue: "Tepat! Kabel akan menyusut (memendek) saat malam hari.", fFalse: "Salah. Pemasangan kendur mencegah kabel putus akibat menyusut.", explain: "Pada malam hari, suhu udara menurun drastis sehingga kabel mengalami penyusutan panjang. Jika dipasang kencang, kabel berisiko putus saat menyusut." },
+            { q: "Zat cair pengisi termometer yang mampu mengukur suhu sangat rendah karena titik bekunya mencapai -114°C adalah...", options: ["Air murni", "Alkohol", "Raksa", "Minyak goreng"], correct: 1, fTrue: "Benar! Alkohol sangat baik untuk daerah bersuhu ekstrem dingin.", fFalse: "Salah. Pengisi dengan titik beku sangat rendah adalah Alkohol.", explain: "Alkohol memiliki titik beku yang sangat rendah (-114°C) sehingga efektif digunakan di tempat dingin, berbeda dengan raksa yang membeku pada suhu -39°C." },
+            { q: "Mengapa zat cair raksa sering digunakan sebagai pengisi termometer utama?", options: ["Harganya sangat murah", "Warnanya bening transparan", "Memuai secara teratur dan mengkilap", "Dapat membeku di air mendidih"], correct: 2, fTrue: "Bagus sekali! Raksa tidak membasahi dinding kaca dan mudah dilihat.", fFalse: "Salah. Kelebihan raksa adalah mengkilap dan pemuaiannya teratur.", explain: "Raksa bersifat konduktor yang baik, pemuaiannya teratur, mengkilap seperti perak sehingga mudah dibaca, dan tidak membasahi dinding kaca tabung." },
+            { q: "Perpindahan kalor dari matahari yang memancar menembus ruang hampa udara hingga sampai ke bumi dinamakan...", options: ["Konduksi", "Konveksi", "Radiasi", "Kondensasi"], correct: 2, fTrue: "Hebat! Radiasi sama sekali tidak memerlukan zat perantara.", fFalse: "Salah. Pancaran panas tanpa medium disebut Radiasi.", explain: "Radiasi adalah perpindahan energi panas dalam bentuk gelombang elektromagnetik sehingga dapat merambat di ruang hampa udara." },
+            { q: "Saat kita berada di sekitar kobaran api unggun, badan kita ikut merasakan hangat. Jenis perpindahan panas ini adalah...", options: ["Konduksi", "Konveksi", "Evaporasi", "Radiasi"], correct: 3, fTrue: "Benar! Rasa hangat langsung memancar ke permukaan kulit kita.", fFalse: "Salah. Pancaran ke tubuh dari api unggun adalah Radiasi.", explain: "Udara adalah konduktor buruk, jadi panas api unggun yang terasa di samping kita berpindah dominan secara radiasi (pancaran)." },
+            { q: "Keadaan di mana suatu benda mengalami pertambahan ukuran panjang, luas, atau volume karena menerima energi panas disebut...", options: ["Penyusutan", "Pemuaian", "Pencairan", "Pembekuan"], correct: 1, fTrue: "Tepat! Partikel bergerak lebih agresif sehingga menjauh.", fFalse: "Salah. Pertambahan ukuran akibat panas dinamakan Pemuaian.", explain: "Pemuaian terjadi karena ketika suhu benda naik, partikel-partikel di dalam benda bergetar lebih cepat dan memerlukan ruang yang lebih luas." }
+        ],
+        sedang: [
+            { q: "Termometer Celcius menunjukkan nilai 40°C. Jika dihitung ke dalam skala Reamur, hasilnya adalah...", options: ["32°R", "50°R", "80°R", "100°R"], correct: 0, fTrue: "Hebat! Perhitunganmu 100% akurat.", fFalse: "Salah. Hitung kasarnya: (4/5) x 40 = 32°R.", explain: "Perbandingan skala Reamur (R) dan Celcius (C) adalah 4 : 5. Rumus konversinya: R = (4/5) × C. Jadi, (4/5) × 40 = 32°R." },
+            { q: "Sambungan rel kereta api diberi celah renggang tipis agar...", options: ["Kereta melaju lambat", "Rel tidak melengkung saat memuai di siang hari", "Air hujan cepat meresap", "Mengurangi suara bising"], correct: 1, fTrue: "Betul! Ruang celah menampung pertambahan panjang besi.", fFalse: "Salah. Celah mencegah besi rel melengkung saat memuai.", explain: "Logam rel kereta memuai saat terkena panas terik matahari siang. Celah kosong diberikan agar besi memiliki ruang untuk bertambah panjang tanpa saling mendorong hingga bengkok." },
+            { q: "Satuan standar resmi untuk besaran suhu dalam Sistem Internasional (SI) adalah...", options: ["Celcius", "Fahrenheit", "Reamur", "Kelvin"], correct: 3, fTrue: "Tepat! Kelvin dipilih karena didasarkan pada energi termal mutlak.", fFalse: "Salah. Satuan SI untuk suhu adalah Kelvin.", explain: "Kesepakatan sains internasional (SI) menetapkan Kelvin (K) sebagai satuan baku mutlak karena dimulai dari titik nol mutlak aktivitas partikel." },
+            { q: "Energi panas alami yang mengalir dari benda bersuhu tinggi menuju benda bersuhu rendah dinamakan...", options: ["Suhu", "Massa Jenis", "Kalor", "Tekanan"], correct: 2, fTrue: "Bagus! Kalor mengalir demi mencapai kesetimbangan.", fFalse: "Salah. Energi panas yang mengalir disebut Kalor.", explain: "Kalor adalah energi termal yang berpindah dari satu sistem ke sistem lain karena adanya perbedaan suhu awal antar zat." },
+            { q: "Gelas kaca tebal bisa tiba-tiba pecah retak ketika dituangi air mendidih. Hal ini disebabkan...", options: ["Dinding luar memuai mendahului bagian dalam", "Dinding dalam memuai mendadak sedangkan bagian luar belum memuai", "Air mendidih menyusutkan kaca", "Kualitas kaca terlalu tipis"], correct: 1, fTrue: "Tepat sekali! Kaca lambat menghantarkan panas.", fFalse: "Salah. Bagian dalam memuai mendadak memicu keretakan.", explain: "Kaca adalah isolator. Saat air panas dituang, permukaan dalam gelas langsung memuai luas mendadak, sementara bagian luar belum memuai. Tegangan ini meretakkan kaca." },
+            { q: "Jika suatu ruangan diukur menggunakan termometer Celcius menunjukkan angka 25°C, maka suhu tersebut dalam skala Fahrenheit adalah...", options: ["45°F", "77°F", "57°F", "95°F"], correct: 1, fTrue: "Luar biasa! (9/5 x 25) + 32 = 77°F.", fFalse: "Kurang tepat. Hasil konversinya adalah 77°F.", explain: "Rumus Celcius ke Fahrenheit: F = (9/5 × C) + 32. Masukkan angka: (9/5 × 25) + 32 = 45 + 32 = 77°F." },
+            { q: "Suhu tubuh seorang anak yang sedang demam adalah 303 Kelvin. Nilai ini jika dinyatakan dalam skala Celcius setara dengan...", options: ["30°C", "25°C", "40°C", "37°C"], correct: 0, fTrue: "Benar! C = K - 273.", fFalse: "Salah. Hasil pengurangan mutlaknya adalah 30°C.", explain: "Hubungan skala Kelvin dan Celcius adalah K = C + 273. Untuk mencari Celcius: C = K - 273. Jadi, 303 - 273 = 30°C." },
+            { q: "Peristiwa terjadinya angin darat (malam) dan angin laut (siang) di daerah pantai dipicu oleh perpindahan kalor secara...", options: ["Konduksi udara", "Radiasi matahari", "Konveksi massa udara", "Sublimasi pantai"], correct: 2, fTrue: "Tepat! Perbedaan suhu memicu sirkulasi aliran udara.", fFalse: "Salah. Sirkulasi angin merupakan fenomena Konveksi.", explain: "Perbedaan kecepatan penyerapan panas antara daratan dan lautan memicu perbedaan massa jenis udara. Udara mengalir membentuk siklus konveksi alami." },
+            { q: "Alat laboratorium yang digunakan untuk menyelidiki sifat pemuaian panjang berbagai jenis batang logam disebut...", options: ["Termoskop", "Musschenbroek", "Dilatometer", "Kalorimeter"], correct: 1, fTrue: "Hebat! Alat Musschenbroek membuktikan logam memuai berbeda.", fFalse: "Salah. Alat pemuaian panjang logam dinamakan Musschenbroek.", explain: "Alat Musschenbroek mengukur pemuaian panjang logam dengan menunjukkan skala pergerakan jarum ketika batang logam dipanaskan menggunakan api." },
+            { q: "Benda yang memiliki kemampuan buruk atau lambat dalam menghantarkan energi kalor (panas) disebut dengan...", options: ["Konduktor", "Isolator", "Semikonduktor", "Radiator"], correct: 1, fTrue: "Betul! Contohnya plastik, kayu, kain, dan kaca.", fFalse: "Salah. Penghantar buruk dinamakan Isolator.", explain: "Isolator adalah bahan yang struktur elektron atomnya terikat kuat, sehingga sulit mentransfer energi getaran panas ke atom sekitarnya." }
+        ],
+        sulit: [
+            { q: "Keping bimetal (Kuningan muai besar, Besi muai kecil) direkatkan jadi satu. Jika dipanaskan, keping akan...", options: ["Tetap lurus", "Melengkung ke arah Besi (muai kecil)", "Melengkung ke arah Kuningan (muai besar)", "Patah terbelah"], correct: 1, fTrue: "Sempurna! Bimetal dipanaskan melengkung ke koefisien kecil.", fFalse: "Salah. Dipanaskan melengkung ke logam koefisien kecil.", explain: "Kuningan memiliki koefisien muai panjang lebih besar dibanding Besi, sehingga memanjang lebih cepat. Akibatnya, kuningan mendorong besi dan melengkung ke arah besi." },
+            { q: "Berapakah nilai suhu dari kondisi titik Nol Mutlak (0 Kelvin) jika dinyatakan dalam Celcius?", options: ["0°C", "100°C", "-273°C", "-100°C"], correct: 2, fTrue: "Luar biasa! 0 K setara dengan nilai -273°C.", fFalse: "Salah. Nilai konversinya adalah -273°C.", explain: "Hubungan rumus antara Kelvin dan Celcius adalah K = C + 273. Jika nilai K adalah 0, maka 0 = C + 273, menghasilkan C = -273°C." },
+            { q: "Air 2 kg bersuhu 20°C dipanaskan hingga 70°C. Jika kalor jenis air 4200 J/kg°C, kalor yang diserap adalah...", options: ["420.000 J", "210.000 J", "840.000 J", "105.000 J"], correct: 0, fTrue: "Luar biasa cerdas! Rumus Q = m · c · ΔT terbukti berhasil.", fFalse: "Salah. Perhitungannya: 2 x 4200 x 50 = 420.000 J.", explain: "Diketahui m = 2 kg, c = 4200 J/kg°C, dan ΔT = 70 - 20 = 50°C. Rumus: Q = m · c · ΔT -> Q = 2 × 4200 × 50 = 420.000 Joule." },
+            { q: "Fenomena di mana volume air justru menyusut (kerapatan meningkat) saat dipanaskan dari suhu 0°C sampai 4°C disebut...", options: ["Anomali Air", "Efek Rumah Kaca", "Tekanan Hidrostatis", "Asas Black"], correct: 0, fTrue: "Luar biasa! Ini adalah sifat khas Anomali Air.", fFalse: "Salah. Keanehan sifat air ini dinamakan Anomali Air.", explain: "Umumnya zat memuai jika dipanaskan. Namun, air memiliki keunikan pada rentang 0°C hingga 4°C di mana volumenya justru menyusut dan mencapai massa jenis maksimum pada 4°C." },
+            { q: "Kalor yang digunakan khusus hanya untuk mengubah wujud zat tanpa mengubah suhu zatnya sama sekali disebut...", options: ["Kalor jenis", "Kalor laten", "Kalor sensibel", "Kalor mekanis"], correct: 1, fTrue: "Betul! Kalor laten fokus pada pemutusan ikatan partikel.", fFalse: "Salah. Kalor pemutus wujud zat disebut Kalor Laten.", explain: "Kalor Laten adalah panas yang diserap atau dilepaskan oleh suatu zat selama perubahan fase wujudnya tanpa mengubah suhu termometrik zat tersebut." },
+            { q: "Dua buah logam sejenis memiliki massa sama, namun logam A membutuhkan waktu lebih lama untuk naik suhunya dibanding logam B saat dipanaskan dengan api yang sama. Hal ini membuktikan bahwa...", options: ["Kalor jenis logam A lebih besar dari logam B", "Kalor jenis logam B lebih besar dari logam A", "Logam A lebih cepat memuai", "Logam B bersifat isolator"], correct: 0, fTrue: "Sangat jeli! Kalor jenis tinggi berarti zat tersebut lebih sukar naik suhunya.", fFalse: "Salah. Logam yang lambat naik suhunya memiliki kalor jenis lebih besar.", explain: "Kalor jenis (c) adalah kapasitas penyerapan panas per satuan massa untuk menaikkan suhu 1°C. Semakin besar nilai 'c', semakin banyak kalor yang dibutuhkan untuk menaikkan suhunya." },
+            { q: "Es bermassa 500 gram bersuhu 0°C hendak dicairkan seluruhnya menjadi air bersuhu 0°C. Jika kalor lebur es (L) = 80 kal/g, berapakah kalor yang dibutuhkan?", options: ["4.000 kalori", "40.000 kalori", "16.000 kalori", "8.000 kalori"], correct: 1, fTrue: "Hebat! Rumus Q = m · L -> 500 x 80 = 40.000 kalori.", fFalse: "Salah. Gunakan rumus perubahan wujud zat Q = m · L.", explain: "Untuk mengubah wujud tanpa perubahan suhu, gunakan rumus kalor laten: Q = m · L. Q = 500 g × 80 kal/g = 40.000 kalori." },
+            { q: "Termometer X memiliki titik beku air 20°X dan titik didih air 120°X. Jika suatu benda diukur bersuhu 40°C, berapakah suhunya dalam skala X?", options: ["40°X", "50°X", "60°X", "80°X"], correct: 2, fTrue: "Luar biasa jenius! Skala perbandingannya terbukti presisi.", fFalse: "Salah. Hasil konversi skala kustom tersebut adalah 60°X.", explain: "Rentang C = 100, Rentang X = 100. Rasio perbandingannya 1:1. Jika Celcius naik 40 dari titik beku (0), maka skala X juga naik 40 dari titik bekunya (20). Jadi, 20 + 40 = 60°X." },
+            { q: "Dua buah benda berbeda suhu dicampur di dalam wadah yang terisolasi sempurna. Hukum fisika yang menyatakan bahwa jumlah kalor yang dilepas sama dengan kalor yang diterima adalah...", options: ["Hukum Archimedes", "Asas Black", "Hukum Pascal", "Hukum Kekekalan Massa"], correct: 1, fTrue: "Tepat! Q Lepas = Q Terima adalah bunyi dari Asas Black.", fFalse: "Salah. Hukum kesetimbangan campuran kalor adalah Asas Black.", explain: "Asas Black dijabarkan oleh Joseph Black, menyatakan bahwa dalam sistem tertutup terisolasi, energi kalor yang dilepaskan oleh benda bersuhu tinggi sama dengan kalor yang diserap benda bersuhu rendah." },
+            { q: "Sebuah bimetal terbuat dari tembaga (koefisien 0,000017/°C) dan besi (koefisien 0,000012/°C). Saat keping bimetal tersebut didinginkan di dalam es batu, keping akan melengkung ke arah...", options: ["Besi", "Tembaga", "Tetap lurus", "Memelintir berputar"], correct: 1, fTrue: "Sangat teliti! Saat didinginkan, bimetal melengkung ke koefisien yang lebih besar.", fFalse: "Salah. Jika didinginkan, bimetal menyusut lebih banyak dan melengkung ke logam koefisien besar.", explain: "Ketika didinginkan, logam dengan koefisien muai lebih besar (Tembaga) akan mengalami penyusutan panjang yang lebih ekstrem/banyak dibandingkan besi. Akibatnya, tembaga menjadi lebih pendek dan menarik besi ke arahnya (melengkung ke arah Tembaga)." }
+        ]
+    };
+
+    let currentDifficulty = 'mudah';
+    let currentQuestions = [];
+    let questionIndex = 0;
+    let score = 0;
+    let lives = 3;
+    let timer;
+    let timeLeft = 20; // DIUBAH MENJADI 20 DETIK
+    let playerName = "";
+    let currentMateriTab = 0;
+    let salahMateriList = [];
+
+    function sanitizeString(str) {
+        let temp = document.createElement('div');
+        temp.textContent = str;
+        return temp.innerHTML;
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        if (screenId === 'screen-materi') openTab(0);
+        if (screenId === 'screen-leaderboard') renderLeaderboard();
+    }
+
+    function convertFrom(source) {
+        let c, r, f, k;
+        
+        if (source === 'C') {
+            c = parseFloat(document.getElementById('sim-c').value);
+            if (isNaN(c)) return clearSimFields();
+            r = (4/5) * c;
+            f = ((9/5) * c) + 32;
+            k = c + 273.15;
+        } 
+        else if (source === 'R') {
+            r = parseFloat(document.getElementById('sim-r').value);
+            if (isNaN(r)) return clearSimFields();
+            c = (5/4) * r;
+            f = ((9/4) * r) + 32;
+            k = c + 273.15;
+        } 
+        else if (source === 'F') {
+            f = parseFloat(document.getElementById('sim-f').value);
+            if (isNaN(f)) return clearSimFields();
+            c = (5/9) * (f - 32);
+            r = (4/9) * (f - 32);
+            k = c + 273.15;
+        } 
+        else if (source === 'K') {
+            k = parseFloat(document.getElementById('sim-k').value);
+            if (isNaN(k)) return clearSimFields();
+            c = k - 273.15;
+            r = (4/5) * c;
+            f = ((9/5) * c) + 32;
+        }
+
+        if (source !== 'C') document.getElementById('sim-c').value = parseFloat(c.toFixed(1));
+        if (source !== 'R') document.getElementById('sim-r').value = parseFloat(r.toFixed(1));
+        if (source !== 'F') document.getElementById('sim-f').value = parseFloat(f.toFixed(1));
+        if (source !== 'K') document.getElementById('sim-k').value = parseFloat(k.toFixed(1));
+
+        let baseC = parseFloat(document.getElementById('sim-c').value) || 0;
+        let stepBox = document.getElementById('formula-step-box');
+        stepBox.innerHTML = `<b>✍️ Langkah Perhitungan Manual (Dasar ${baseC}°C):</b><br>
+        • Ke Reamur: R = 4/5 × C = 4/5 × ${baseC} = ${(4/5 * baseC).toFixed(1)}°R<br>
+        • Ke Fahrenheit: F = (9/5 × C) + 32 = (9/5 × ${baseC}) + 32 = ${((9/5 * baseC) + 32).toFixed(1)}°F<br>
+        • Ke Kelvin: K = C + 273 = ${baseC} + 273 = ${(baseC + 273).toFixed(1)} K`;
+    }
+
+    function clearSimFields() {
+        document.getElementById('sim-c').value = "";
+        document.getElementById('sim-r').value = "";
+        document.getElementById('sim-f').value = "";
+        document.getElementById('sim-k').value = "";
+        document.getElementById('formula-step-box').innerHTML = "<i>Ketik angka pada salah satu kotak di atas...</i>";
+    }
+
+    function calculateCalor() {
+        let m = parseFloat(document.getElementById('cal-m').value);
+        let c = parseFloat(document.getElementById('cal-c').value);
+        let t1 = parseFloat(document.getElementById('cal-t1').value);
+        let t2 = parseFloat(document.getElementById('cal-t2').value);
+        let cBox = document.getElementById('calor-step-box');
+
+        if (isNaN(m) || isNaN(c) || isNaN(t1) || isNaN(t2)) {
+            cBox.innerHTML = "<i>Mohon lengkapi seluruh nilai variabel di atas...</i>";
+            return;
+        }
+
+        let deltaT = t2 - t1;
+        let qResult = m * c * deltaT;
+
+        cBox.innerHTML = `<b>✍️ Langkah Perhitungan Kalor:</b><br>
+        • Rumus Selisih Suhu: ΔT = T2 - T1 = ${t2} - ${t1} = ${deltaT} °C<br>
+        • Rumus Utama Kalor: Q = m × c × ΔT<br>
+        • Substitusi Angka : Q = ${m} kg × ${c} J/kg°C × ${deltaT} °C<br>
+        • Hasil Akhir Perkalian: <b>Q = ${qResult.toLocaleString('id-ID')} Joule</b>`;
+    }
+
+    function startToDifficulty() {
+        let inputName = document.getElementById('player-name').value.trim();
+        if (inputName === "") {
+            alert("⚠️ Silakan ketik nama Anda terlebih dahulu!");
+            return;
+        }
+        playerName = sanitizeString(inputName);
+        showScreen('screen-difficulty');
+    }
+
+    function startGame(difficulty) {
+        currentDifficulty = difficulty;
+        score = 0;
+        lives = 3;
+        questionIndex = 0;
+        salahMateriList = [];
+
+        // MENGACAK DAN MENGAMBIL SELURUH 10 SOAL BERDASARKAN SELEKSI LEVEL
+        currentQuestions = [...bankSoal[difficulty]].sort(() => Math.random() - 0.5);
+        document.getElementById('game-level').innerText = difficulty.toUpperCase();
+        
+        showScreen('screen-game');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (questionIndex >= currentQuestions.length || lives <= 0) {
+            endGame();
+            return;
+        }
+
+        document.getElementById('feedback-message').style.display = "none";
+        document.getElementById('next-btn').style.display = "none";
+        updateTopBar();
+
+        document.getElementById('question-info').innerText = `Tantangan Ke: ${questionIndex + 1} dari 10 Soal`;
+        let progressPct = (questionIndex / 10) * 100;
+        let progressBar = document.getElementById('game-progress');
+        progressBar.style.width = `${progressPct}%`;
+        progressBar.setAttribute('aria-valuenow', questionIndex);
+
+        let qData = currentQuestions[questionIndex];
+        document.getElementById('question-text').innerText = qData.q;
+
+        let optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = "";
+
+        qData.options.forEach((opt, idx) => {
+            let btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('aria-checked', 'false');
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(idx, btn);
+            optionsBox.appendChild(btn);
+        });
+
+        timeLeft = 20; // SET DURASI HITUNG MUNDUR KE 20 DETIK
+        document.getElementById('timer-text').innerText = timeLeft;
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer-text').innerText = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    function handleTimeOut() {
+        lives--;
+        let qData = currentQuestions[questionIndex];
+        salahMateriList.push(qData.q);
+
+        let feedbackBox = document.getElementById('feedback-message');
+        feedbackBox.className = "feedback-box feedback-wrong";
+        feedbackBox.innerHTML = `<div>⏱️ Waktu habis! Nyawa berkurang. ${qData.fFalse}</div>
+                                 <div class="pembahasan-text"><b>🔬 Penjelasan Sains:</b> ${qData.explain}</div>`;
+        feedbackBox.style.display = "block";
+
+        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+        document.getElementById('next-btn').style.display = "inline-block";
+        updateTopBar();
+
+        if (lives <= 0) {
+            clearInterval(timer);
+            setTimeout(() => { endGame(); }, 2500);
+        }
+    }
+
+    function checkAnswer(selectedIdx, clickedBtn) {
+        clearInterval(timer);
+        let qData = currentQuestions[questionIndex];
+        let feedbackBox = document.getElementById('feedback-message');
+        
+        document.querySelectorAll('.option-btn').forEach(b => {
+            b.disabled = true;
+            b.setAttribute('aria-checked', 'false');
+        });
+        clickedBtn.setAttribute('aria-checked', 'true');
+
+        let points = currentDifficulty === 'mudah' ? 10 : (currentDifficulty === 'sedang' ? 20 : 30);
+
+        if (selectedIdx === qData.correct) {
+            score += points;
+            feedbackBox.className = "feedback-box feedback-correct";
+            feedbackBox.innerHTML = `<div>🎉 ${qData.fTrue}</div>
+                                     <div class="pembahasan-text"><b>🔬 Penjelasan Sains:</b> ${qData.explain}</div>`;
+        } else {
+            lives--;
+            salahMateriList.push(qData.q);
+            feedbackBox.className = "feedback-box feedback-wrong";
+            feedbackBox.innerHTML = `<div>❌ ${qData.fFalse}</div>
+                                     <div class="pembahasan-text"><b>🔬 Penjelasan Sains:</b> ${qData.explain}</div>`;
+        }
+
+        updateTopBar();
+        feedbackBox.style.display = "block";
+        document.getElementById('next-btn').style.display = "inline-block";
+
+        if (lives <= 0) {
+            setTimeout(() => { endGame(); }, 2500);
+        }
+    }
+
+    function nextQuestion() {
+        questionIndex++;
+        loadQuestion();
+    }
+
+    function updateTopBar() {
+        document.getElementById('score-text').innerText = score;
+        let heartIcons = "";
+        for (let i = 0; i < 3; i++) {
+            heartIcons += (i < lives) ? "❤️" : "🖤";
+        }
+        document.getElementById('lives-text').innerText = heartIcons;
+    }
+
+    function confirmExit() {
+        if(confirm("Apakah kamu yakin ingin menyerah keluar ke menu utama? Progres bermain akan hilang.")) {
+            clearInterval(timer);
+            showScreen('screen-menu');
+        }
+    }
+
+    function endGame() {
+        clearInterval(timer);
+        showScreen('screen-result');
+
+        let multiplier = currentDifficulty === 'mudah' ? 10 : (currentDifficulty === 'sedang' ? 20 : 30);
+        let bonusNyawa = lives * multiplier;
+        let totalAkhir = score + bonusNyawa;
+
+        document.getElementById('final-score').innerText = totalAkhir;
+
+        let reviewContainer = document.getElementById('review-container');
+        reviewContainer.innerHTML = "";
+        if (salahMateriList.length === 0) {
+            reviewContainer.innerHTML = "<p style='color:green; font-weight:bold;'>🏆 Sempurna! Kamu menjawab seluruh tantangan soal dengan benar tanpa kesalahan.</p>";
+        } else {
+            salahMateriList.forEach(item => {
+                let p = document.createElement('div');
+                p.className = "review-item";
+                p.innerHTML = `⚠️ Perlu diulang: <b>"${item}"</b>`;
+                reviewContainer.appendChild(p);
+            });
+        }
+
+        if (lives <= 0) {
+            document.getElementById('result-title').innerText = "💥 Energi Termal Habis!";
+            document.getElementById('result-feedback').innerText = "Kamu kehabisan nyawa. Jangan berkecil hati, ayo buka tab materi di bawah ini untuk belajar kembali.";
+        } else {
+            document.getElementById('result-title').innerText = "🎉 Misi Sukses, Ilmuwan Hebat!";
+            document.getElementById('result-feedback').innerText = `Luar biasa, ${playerName}! Kamu berhasil menyelesaikan tantangan dengan selamat.`;
+            saveScoreToLocal(playerName, totalAkhir, currentDifficulty.toUpperCase());
+        }
+    }
+
+    function saveScoreToLocal(name, finalScore, level) {
+        let scores = JSON.parse(localStorage.getItem('heat_quest_scores')) || [];
+        scores.push({ name: name, score: finalScore, level: level });
+        scores.sort((a, b) => b.score - a.score);
+        scores = scores.slice(0, 7);
+        localStorage.setItem('heat_quest_scores', JSON.stringify(scores));
+    }
+
+    function renderLeaderboard() {
+        let tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = "";
+        let scores = JSON.parse(localStorage.getItem('heat_quest_scores')) || [];
+
+        if (scores.length === 0) {
+            let row = document.createElement('tr');
+            let cell = document.createElement('td');
+            cell.setAttribute('colspan', '4');
+            cell.innerHTML = "<i>Belum ada data peringkat. Jadilah Sobat IPA pertama yang mencatatkan skor tertinggi!</i>";
+            cell.style.color = "#64748b";
+            row.appendChild(cell);
+            tbody.appendChild(row);
+            return;
+        }
+
+        scores.forEach((item, index) => {
+            let row = document.createElement('tr');
+            let tdRank = document.createElement('td');
+            tdRank.textContent = index + 1;
+            let tdName = document.createElement('td');
+            tdName.textContent = item.name;
+            tdName.style.fontWeight = "bold";
+            let tdScore = document.createElement('td');
+            tdScore.textContent = item.score;
+            let tdLevel = document.createElement('td');
+            tdLevel.textContent = item.level;
+
+            row.appendChild(tdRank);
+            row.appendChild(tdName);
+            row.appendChild(tdScore);
+            row.appendChild(tdLevel);
+            tbody.appendChild(row);
+        });
+    }
+
+    function clearLeaderboard() {
+        if(confirm("Hapus seluruh data peringkat permanen?")) {
+            localStorage.removeItem('heat_quest_scores');
+            renderLeaderboard();
+        }
+    }
+
+    const totalTabs = 5;
+    function openTab(tabIndex) {
+        currentMateriTab = tabIndex;
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        let tabLinks = document.querySelectorAll('.tab-link');
+        tabLinks.forEach(l => {
+            l.classList.remove('active');
+            l.setAttribute('aria-selected', 'false');
+        });
+        
+        document.getElementById(`m${tabIndex + 1}`).classList.add('active');
+        tabLinks[tabIndex].classList.add('active');
+        tabLinks[tabIndex].setAttribute('aria-selected', 'true');
+        tabLinks[tabIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+        document.getElementById('btn-materi-prev').style.visibility = (tabIndex === 0) ? 'hidden' : 'visible';
+        document.getElementById('btn-materi-next').style.visibility = (tabIndex === totalTabs - 1) ? 'hidden' : 'visible';
+    }
+
+    function navigateMateri(direction) {
+        let nextTab = currentMateriTab + direction;
+        if (nextTab >= 0 && nextTab < totalTabs) openTab(nextTab);
+    }
+</script>
+</body>
+</html>
