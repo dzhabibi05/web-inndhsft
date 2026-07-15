@@ -95,7 +95,7 @@ Sesuai ketentuan **Kategori B — Lomba Inovasi Media Pembelajaran PPG 2026**, m
 ## 🚀 Cara Menggunakan
 
 ### Untuk Peserta Didik
-1. Buka file `Heat_Quest.html` di browser (Chrome, Firefox, Edge)
+1. Buka file `index.html` di browser (Chrome, Firefox, Edge)
 2. Masukkan nama lengkap pada kolom yang tersedia
 3. Pilih menu yang diinginkan:
    - **📚 Pustaka Sains** — pelajari materi dulu sebelum kuis
@@ -104,7 +104,7 @@ Sesuai ketentuan **Kategori B — Lomba Inovasi Media Pembelajaran PPG 2026**, m
 5. Lihat hasil evaluasi dan review jawaban di akhir kuis
 
 ### Untuk Guru
-1. Bagikan file `Heat_Quest.html` kepada peserta didik (via USB, WhatsApp, Google Drive, dll.)
+1. Bagikan file `index.html` kepada peserta didik (via USB, WhatsApp, Google Drive, dll.)
 2. Tidak memerlukan koneksi internet (dapat digunakan secara *offline*)
 3. Minta siswa mencatat skor akhir mereka sebagai bahan evaluasi
 4. Gunakan tab **Pustaka Sains Interaktif** sebagai bahan apersepsi atau penutup pembelajaran
@@ -116,12 +116,12 @@ Sesuai ketentuan **Kategori B — Lomba Inovasi Media Pembelajaran PPG 2026**, m
 ```
 web-indah/
 │
-├── Heat_Quest.html     # File utama aplikasi (self-contained)
+├── index.html     # File utama aplikasi (self-contained)
 ├── README.md           # Dokumentasi proyek ini
 └── Ringkasan_Lomba_Inovasi_Media_Pembelajaran_PPG_2026.md
 ```
 
-> **Catatan:** `Heat_Quest.html` adalah file *self-contained* — seluruh CSS, JavaScript, dan konten tergabung dalam satu file sehingga mudah didistribusikan dan dijalankan tanpa dependensi eksternal.
+> **Catatan:** `index.html` adalah file *self-contained* — seluruh CSS, JavaScript, dan konten tergabung dalam satu file sehingga mudah didistribusikan dan dijalankan tanpa dependensi eksternal.
 
 ---
 
